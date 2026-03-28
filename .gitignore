@@ -23,5 +23,4 @@ pip-delete-this-directory.txt
 *.swo
 
 # Project specific
-input/*-bad*.json
-input/*(*).json
+input/
