@@ -126,7 +126,7 @@ If the connection fails, the engine automatically falls back to local mode.
 
 Full documentation (architecture, API reference, worked examples) is available at:
 
-**👉 [https://sheltonxiao.github.io/Building-Carbon-Quota-Engine/](https://sheltonxiao.github.io/Building-Carbon-Quota-Engine/)**
+**👉 [https://sheltonxiao.github.io/Building-Carbon-Quota-Engine/](https://sheltonxiao.github.io/Building-carbon-quota-engine/)**
 
 ## 🤝 Contribution & License
 

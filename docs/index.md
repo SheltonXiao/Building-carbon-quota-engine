@@ -2,10 +2,6 @@
 
 <div align="center">
 
-[![Python](https://img.shields.io/badge/Python-3.7%2B-blue?logo=python)](https://www.python.org)
-[![Pandas](https://img.shields.io/badge/Pandas-1.1.2-150458?logo=pandas)](https://pandas.pydata.org)
-[![MySQL](https://img.shields.io/badge/MySQL-Optional-4479A1?logo=mysql)](https://www.mysql.com)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 </div>
 
