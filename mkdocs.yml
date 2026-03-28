@@ -1,0 +1,21 @@
+site_name: Building Carbon Quota Engine
+site_description: Open-source API for building carbon quota calculations
+repo_url: https://github.com/sheltonxiao/Building-Carbon-Quota-Engine
+theme:
+  name: material
+  language: en
+  palette:
+    - scheme: default
+      primary: teal
+      accent: amber
+nav:
+  - Home: index.md
+  - Getting Started: getting_started.md
+  - Architecture: architecture.md
+  - API Reference: api_reference.md
+  - Usage Examples: usage_examples.md
+markdown_extensions:
+  - admonition
+  - codehilite
+  - toc:
+      permalink: true

@@ -1,70 +1,112 @@
 <div align="center">
-  <h1>🏭 Decarbonization / Building Carbon Quota Engine</h1>
+  <h1>🏭 Building Carbon Quota Engine</h1>
   <p>
-    <b>A robust, rule-based algorithmic engine for computing building energy consumption baselines and carbon emission limits.</b>
+    <b>A rule-based algorithmic engine for computing building energy consumption baselines and carbon emission quotas for public and commercial buildings.</b>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/Python-3.7-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-    <img src="https://img.shields.io/badge/Pandas-Data_Processing-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="Pandas" />
-    <img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
+    <a href="https://sheltonxiao.github.io/Building-Carbon-Quota-Engine/"><img src="https://img.shields.io/badge/📚_Online_Docs-Available-brightgreen?style=for-the-badge" alt="Online Docs" /></a>
+    <img src="https://img.shields.io/badge/Python-3.7%2F3.8-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+    <img src="https://img.shields.io/badge/Pandas-1.1.2-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="Pandas" />
+    <img src="https://img.shields.io/badge/MySQL-Optional-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
+    <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License" />
   </p>
 </div>
 
 ---
 
+> [!NOTE]
+> This project was developed in a **1-month sprint in 2022** as an internal algorithmic backbone for building carbon tracking, and has since been sanitized and open-sourced as a technical showcase. It targets **Python 3.7/3.8** due to its dependency on `pandas==1.1.2`.
+
 ## 📖 Overview
 
-> [!NOTE]
-> **Historical Context:** This is a legacy personal technical project developed entirely within a **1-month sprint in 2022**. It was built against the technology landscape of that time, primarily relying on **Python 3.7** and strict dependency versions.
+Built to address ESG modeling challenges in the Chinese commercial real estate sector, this engine calculates **Carbon Emission Quotas** and energy consumption limits for public and commercial buildings. It supports:
 
-Built to tackle Environmental, Social, and Governance (ESG) modeling challenges in the Chinese commercial real estate sector, this proprietary engine calculates the strict **Carbon Emission Quota (Carbon Limit)** and target energy consumption parameters for public and commercial buildings.
+- **Three calculation modes**: standard-based (national/local regulations), historical-data-based (80th percentile of past consumption), and user-defined
+- **Three usage scenarios**: year-start planning, mid-year regular check, and mid-year update when carbon factors change
+- **35 provinces, 731 cities** automatically mapped to four climate zones
+- **Mixed-use buildings**: proportional energy-limit splits across Office, Hotel, Retail, Supermarket, and Garage functional areas
+- **Multi-energy carbon translation**: electricity (kWh), natural gas (Nm³), district hot water (GJ) → unified kgCO₂
 
 ## ✨ Core Capabilities
 
-- **🌍 Geographical Climate Mapping:** Automatically categorizes buildings into their respective architectural climate zones (Severe Cold, Cold, Hot Summer/Cold Winter, Warm, etc.) based on provincial and city-level data.
-- **🏢 Multi-Functional Area Splitting:** Handles complex, mixed-use commercial buildings. It divides limits proportionally across multiple functional parameters (e.g., Offices, Luxury Hotels, Retail Malls, Supermarkets, and Underground Garages).
-- **♻️ Carbon Emission Translation:** Uses dynamically loaded carbon emission factors to accurately convert energy units (kWh for electricity, Nm³ for Natural Gas, GJ for heating) into unified carbon quotas (kgCO₂).
-- **📊 Historical Data Calibration:** Integrates and analyzes past historical energy consumption from the database (or local CSV) to fine-tune constraint and baseline targets.
-- **🔐 Hybrid Storage System:** Seamlessly switches between central MySQL databases and local CSV files. If no database is detected, it automatically falls back to local storage mode.
+- **🌍 Climate Zone Mapping** — `judge_zone(province, city)` resolves any of 731 Chinese cities to one of four thermal performance zones (Severe Cold/Cold, Hot Summer/Cold Winter, Hot Summer/Warm Winter, Mild) using `data/CityandClimate.xlsx`
+- **🏢 Multi-Functional Area Splitting** — handles mixed-use complexes; each functional area has its own standard look-up, usage-intensity correction, and area-weighted contribution to the building total
+- **♻️ Carbon Emission Translation** — dynamically loaded factors auto-converted to `kgCO₂/kWh` regardless of input unit (kgce, GJ, Nm³)
+- **📊 Historical Data Calibration** — 80th-percentile of historical consumption as quota baseline when ≥3 years of records exist; mean otherwise
+- **🔐 Hybrid Storage** — seamlessly falls back from MySQL to local JSON/CSV files with no code changes needed
 
 ## 📁 Repository Architecture
 
 ```text
 .
-├── data/                  # Extensive standard threshold tables (Excel files)
-├── input/                 # JSON configurations for local simulation & testing
-├── scripts/               # Core execution scripts 
-│   ├── dataLoader.py      # Input initialization and deserialization
-│   ├── dataReadFromDB.py  # Secure DB interaction and CRUD logic
-│   ├── energyCalculation.py # Algorithmic core for energy parsing
-├── utils/                 # Utility toolkits
-│   ├── building.py        # OOP wrapper for Building definitions
-│   ├── function.py        # Functional area splits definitions
-│   ├── placeInZone.py     # Climate zone mapping algorithms
-│   └── standard.py        # Lookup and cross-indexing functions for standards
-├── main.py                # Main orchestration entry point
-└── requirements.txt       # Python environment dependencies
+├── data/                       # Standard threshold tables (Excel files)
+│   ├── standard.xlsx           # Index: which standard applies per location/type
+│   ├── data.xlsx               # Energy limit values, multi-sheet
+│   ├── CityandClimate.xlsx     # City → climate zone lookup (731 cities)
+│   ├── energyRatio.xlsx        # Heating / cooling / other split ratios
+│   ├── heatingstandard.xlsx    # Heating standard index
+│   ├── heatingdata.xlsx        # Heating standard values
+│   ├── garbagestandard.xlsx    # Underground garage standard index
+│   ├── garbagedata.xlsx        # Garage energy limit values
+│   └── unitConversion.xlsx     # Conversion factors (GB/T 2589-2020)
+├── input/                      # Sample JSON inputs for local testing
+│   ├── calculation.json        # Sample mixed-use building description
+│   └── carbon_factor.json      # Sample carbon emission factors
+├── scripts/                    # Core execution scripts
+│   ├── dataLoader.py           # Load JSON; invoke initialization pipeline
+│   ├── dataInitialization.py   # Build Calculation → Building → function tree
+│   ├── dataReadFromDB.py       # MySQL CRUD: read carbon data, history, factors
+│   ├── energyCalculation.py    # Orchestrate per-building quota calculation
+│   ├── energyModification.py   # Apply heating/cooling energy split adjustments
+│   └── intensityModification.py # Apply usage-intensity correction factors
+├── utils/                      # OOP data model and utility toolkits
+│   ├── building.py             # `Building` class: holds functions, computes quota
+│   ├── function.py             # `Office`, `Hotel`, `Market`, `Garage` classes
+│   ├── dataStructure.py        # `Calculation` top-level container
+│   ├── calculation.py          # Mid-year scenario adjustment logic
+│   ├── placeInZone.py          # `judge_zone()`: province/city → zone int (0–3)
+│   ├── standard.py             # `StandardData`, `HeatingStandardData`, etc.
+│   ├── unitConversion.py       # `unit_conversion(from, to)` helper
+│   └── valueReplacement.py     # Enum-style mapping for energy type codes
+├── test_scripts/               # Development and data generalization scripts
+├── main.py                     # Entry point for database-connected runs
+├── mainCarbonQuota.py          # Entry point for local (file-only) runs
+└── requirements.txt
 ```
 
 ## 🚀 Getting Started
 
-### 1. Prerequisites
-Ensure you have Python 3.7 installed. It is highly recommended to use a virtual environment. We strongly suggest sticking to `Python 3.7` or `Python 3.8` specifically to maintain strict compatibility with the locked `pandas==1.1.2` dependency, as future versions of pandas (2.0+) deprecate `.append()` commands used structurally within.
+### Prerequisites
+
+Python **3.7 or 3.8** is strongly recommended. `pandas==1.1.2` (used internally) calls `.append()` which is removed in pandas 2.x.
+
+### Quick Start (Local Mode — no database required)
 
 ```bash
-# Clone the repository
+# Clone
 git clone https://github.com/sheltonxiao/Building-Carbon-Quota-Engine.git
 cd Building-Carbon-Quota-Engine
 
-# Install the required dependencies
+# Set up a virtual environment (recommended)
+python -m venv venv
+# Windows:  .\venv\Scripts\Activate.ps1
+# macOS/Linux: source venv/bin/activate
+
+# Install dependencies
 pip install -r requirements.txt
+
+# Run sample calculation
+python mainCarbonQuota.py
 ```
 
-### 2. Environment Configuration (Database)
-For production or database-connected execution, the engine relies on injected environment variables to keep credentials secure. Ensure these are set up before execution:
+The sample run uses `input/calculation.json` (a Beijing mixed-use complex) and `input/carbon_factor.json`. Results are printed to the console.
 
-**Linux / macOS:**
+### Database Mode
+
+Set the following environment variables, then run `python main.py`:
+
 ```bash
+# Linux / macOS
 export DB_HOST="your_db_url"
 export DB_PORT="3306"
 export DB_USER="your_user"
@@ -72,27 +114,20 @@ export DB_PASSWORD="your_password"
 export DB_NAME="your_db_name"
 ```
 
-**Windows (PowerShell):**
 ```powershell
-$env:DB_HOST="your_db_url"
-$env:DB_PORT="3306"
-$env:DB_USER="your_user"
-$env:DB_PASSWORD="your_password"
-$env:DB_NAME="your_db_name"
+# Windows PowerShell
+$env:DB_HOST="your_db_url"; $env:DB_PORT="3306"
+$env:DB_USER="your_user"; $env:DB_PASSWORD="your_password"; $env:DB_NAME="your_db_name"
 ```
 
-### 3. Local Mode (Database-free)
-The engine is designed to run out-of-the-box without a complex database setup. If the system fails to connect to MySQL, it automatically enters **LOCAL** mode:
-- **Carbon Factors**: Loaded from `input/building_carbon_factors.csv` — configure this file with your building's carbon emission factors.
-- **Calculation Results**: Saved to `data/calculation_results.csv`.
+If the connection fails, the engine automatically falls back to local mode.
 
-To run the sample calculation:
-```bash
-python mainCarbonQuota.py
-```
-*(Note: The repository includes a fully functional, de-sensitized sample input payload `input/calculation.json` and local factor files for testing.)*
+## 📚 Documentation
+
+Full documentation (architecture, API reference, worked examples) is available at:
+
+**👉 [https://sheltonxiao.github.io/Building-Carbon-Quota-Engine/](https://sheltonxiao.github.io/Building-Carbon-Quota-Engine/)**
 
 ## 🤝 Contribution & License
-This personal project was constructed as a core algorithmic backbone for building carbon tracking, currently published as an open-source technical showcase piece. 
 
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details. For inquiries about the logic or contributions, feel free to open an issue or pull request.
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details. For questions about the logic or contributions, feel free to open an issue or pull request.
