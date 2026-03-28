@@ -1,0 +1,35 @@
+{
+	"building_basic": {
+		"building_id": 202,
+		"city": "北京市",
+		"cooling_energy": 1,
+		"heating_energy": 1,
+		"heating_type": 1,
+		"province": "北京市"
+	},
+	"building_function": {
+		"aBanGong": {
+			"area": 2000.0,
+			"function": 2,
+			"timePerYear": 5750
+		},
+		"aJiuDian": {
+			"area": 2000.0,
+			"function": 3,
+			"roomRentRatio": 0.0,
+			"subtype2": 0
+		},
+		"aShangYe": {
+			"area": 2000.0,
+			"function": 1,
+			"timePerYear": 3500
+		},
+		"garage": {
+			"area": 2000.0,
+			"function": 6
+		}
+	},
+	"user_config": {
+		"calculation_choice": 1
+	}
+}
