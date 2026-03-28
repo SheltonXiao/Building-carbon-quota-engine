@@ -9,20 +9,27 @@ import sys
 import os
 sys.path.append(os.path.abspath('..'))
 
+# Get the absolute path of the current file's directory
+SELF_DIR = os.path.dirname(os.path.abspath(__file__))
+# Get the root directory (parent of scripts)
+ROOT_DIR = os.path.dirname(SELF_DIR)
+
+def get_data_path(filename):
+    return os.path.join(ROOT_DIR, "data", filename)
+
 try:
-    MODIFIER_1 = pd.read_excel(os.path.join(os.path.abspath(".."),"data//elecGasRatio.xlsx"),
+    MODIFIER_1 = pd.read_excel(get_data_path("elecGasRatio.xlsx"),
                              sheet_name = "1",
-                             index_col = 0)
-    MODIFIER_COOL = pd.read_excel(os.path.join(os.path.abspath(".."),"data//energyRatio.xlsx"),
+                             index_col = 0,
+                             engine = "openpyxl")
+    MODIFIER_COOL = pd.read_excel(get_data_path("energyRatio.xlsx"),
                                   sheet_name = "Sheet1",
-                                  index_col = None)
-except:
-    MODIFIER_1 = pd.read_excel(os.path.join(os.path.abspath("."),"data//elecGasRatio.xlsx"),
-                             sheet_name = "1",
-                             index_col = 0)
-    MODIFIER_COOL = pd.read_excel(os.path.join(os.path.abspath("."),"data//energyRatio.xlsx"),
-                                  sheet_name = "Sheet1",
-                                  index_col = None)
+                                  index_col = None,
+                                  engine = "openpyxl")
+except Exception as e:
+    print(f"Error loading modification data: {e}")
+    MODIFIER_1 = pd.DataFrame()
+    MODIFIER_COOL = pd.DataFrame()
 
 def modify_energy(building):
     buildingType = [each.buildingType for each in building.function]

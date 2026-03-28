@@ -12,7 +12,7 @@ from scripts.dataReadFromDB import carbon_factor_reader_fromDB,write_record_toDB
 #import json
 
 def main(jsonPath = "input/calculation.json"):
-    calculations = data_loader(jsonPath)#data_loader("input/input_template2.json")#data_loader("input/recordnew.json")
+    calculations = data_loader(jsonPath)
     
     for calculation in calculations:
         if calculation.choice == 0:
@@ -69,7 +69,9 @@ if __name__ == "__main__":
         re = ",".join([result,heat,cool,other])
         print('pythonResponse-result:'+re)
         
-    except:
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
         print('pythonResponse-result:ERROR')
     
     """

@@ -9,9 +9,9 @@ import datetime
 import sys
 import os
 sys.path.append(os.path.abspath('..'))
-import standard.utils.dataStructure as DS
-from standard.utils.valueReplacement import valueReplacement
-from standard.scripts.dataReadFromDB import search_record_fromDB,read_former_record_fromDB,read_history_record_fromDB
+import utils.dataStructure as DS
+from utils.valueReplacement import valueReplacement
+from scripts.dataReadFromDB import search_record_fromDB,read_former_record_fromDB,read_history_record_fromDB
 
 V = valueReplacement()
 

@@ -7,7 +7,7 @@ Created on Wed Mar 16 10:35:04 2022
 import sys
 import os
 sys.path.append(os.path.abspath('..'))
-from standard.scripts.energyCalculation import energy_calculation,history_energy_calculation
+from scripts.energyCalculation import energy_calculation,history_energy_calculation
 
 class Calculation(object):
     def __init__(self,choice):

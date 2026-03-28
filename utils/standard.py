@@ -11,20 +11,31 @@ import numpy as np
 import warnings
 warnings.simplefilter("ignore", UserWarning)
 
-try:
-    STANDARD = pd.read_excel(os.path.join(os.path.abspath('..'),"data//standard.xlsx"),index_col = None)
-except:
-    STANDARD = pd.read_excel(os.path.join(os.path.abspath('.'),"data//standard.xlsx"),index_col = None)
-    
-try:
-    GSTANDARD = pd.read_excel(os.path.join(os.path.abspath('..'),"data//garbagestandard.xlsx"),index_col = None)
-except:
-    GSTANDARD = pd.read_excel(os.path.join(os.path.abspath('.'),"data//garbagestandard.xlsx"),index_col = None)
+# Get the absolute path of the current file's directory
+SELF_DIR = os.path.dirname(os.path.abspath(__file__))
+# Get the root directory (parent of utils)
+ROOT_DIR = os.path.dirname(SELF_DIR)
+
+def get_data_path(filename):
+    return os.path.join(ROOT_DIR, "data", filename)
 
 try:
-    HSTANDARD = pd.read_excel(os.path.join(os.path.abspath('..'),"data//heatingstandard.xlsx"),index_col = None)
-except:
-    HSTANDARD = pd.read_excel(os.path.join(os.path.abspath('.'),"data//heatingstandard.xlsx"),index_col = None)
+    STANDARD = pd.read_excel(get_data_path("standard.xlsx"), index_col=None, engine="openpyxl")
+except Exception as e:
+    print(f"Error loading standard.xlsx: {e}")
+    STANDARD = pd.DataFrame()
+    
+try:
+    GSTANDARD = pd.read_excel(get_data_path("garbagestandard.xlsx"), index_col=None, engine="openpyxl")
+except Exception as e:
+    print(f"Error loading garbagestandard.xlsx: {e}")
+    GSTANDARD = pd.DataFrame()
+
+try:
+    HSTANDARD = pd.read_excel(get_data_path("heatingstandard.xlsx"), index_col=None, engine="openpyxl")
+except Exception as e:
+    print(f"Error loading heatingstandard.xlsx: {e}")
+    HSTANDARD = pd.DataFrame()
     
 class StandardData(object):
     def __init__(self,province,city,buildingType):
@@ -52,16 +63,18 @@ class StandardData(object):
     
     def read_standard(self,zone):
         if self.standardName == "GB T 51161-2015":
-            standard = pd.read_excel(os.path.join(os.path.abspath('.'),"data//data.xlsx"), 
+            standard = pd.read_excel(get_data_path("data.xlsx"), 
                                           sheet_name = self.standardName, 
                                           index_col = None,
                                           header = 1,
-                                          usecols="A:C,"+chr(ord("D")+zone*2)+","+chr(ord("E")+zone*2))
+                                          usecols="A:C,"+chr(ord("D")+zone*2)+","+chr(ord("E")+zone*2),
+                                          engine = "openpyxl")
             standard.columns = [each.split(".")[0] for each in standard.columns]
         else:
-            standard = pd.read_excel("./data/data.xlsx", 
+            standard = pd.read_excel(get_data_path("data.xlsx"), 
                                           sheet_name = self.standardName, 
-                                          index_col = None)
+                                          index_col = None,
+                                          engine = "openpyxl")
         if self.buildingType in ["办公","宾馆酒店","商业"]:
             self.standard = standard[standard["type"]==self.buildingType]
         else:
@@ -87,9 +100,10 @@ class GarbageStandardData(StandardData):
         self.standardName,self.standardUnit = self.search_standard()
     
     def read_standard(self):
-        standard = pd.read_excel("./data/garbagedata.xlsx", 
+        standard = pd.read_excel(get_data_path("garbagedata.xlsx"), 
                                  sheet_name = self.standardName, 
-                                 index_col = 0)
+                                 index_col = 0,
+                                 engine = "openpyxl")
         
         self.standard = standard
     
@@ -111,9 +125,10 @@ class HeatingStandardData(StandardData):
     
     def read_standard(self):
         functionFlag = False
-        s = pd.read_excel(os.path.join(os.path.abspath('.'),"data//heatingdata.xlsx"), 
+        s = pd.read_excel(get_data_path("heatingdata.xlsx"), 
                                  sheet_name = self.standardName, 
-                                 index_col = None)
+                                 index_col = None,
+                                 engine = "openpyxl")
         if self.standardName == "DB11 T 1413-2017":
             p = self.place.split("_")[0]
             self.standard = s[s["place"] == p]
@@ -145,7 +160,7 @@ class HeatingStandardData(StandardData):
                     func.subtype1][data["subtype2"] == 
                     func.subtype2].iloc[:,7:]
         try:
-            self.data.append(data.iloc[0])
+            self.data = self.data.append(data.iloc[0], ignore_index=True)
         except:
             self.data = data.iloc[[0]]
         #return data

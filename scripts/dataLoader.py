@@ -10,8 +10,8 @@ import sys
 import os
 
 sys.path.append(os.path.abspath('..'))
-from standard.utils.unitConversion import unit_conversion
-from standard.scripts.dataInitialization import standard_calculation_initialization
+from utils.unitConversion import unit_conversion
+from scripts.dataInitialization import standard_calculation_initialization
 
 def data_loader(filepath):
     with open(filepath,'r',encoding='utf-8') as load_f:

@@ -24,8 +24,8 @@ Built to tackle Environmental, Social, and Governance (ESG) modeling challenges 
 - **🌍 Geographical Climate Mapping:** Automatically categorizes buildings into their respective architectural climate zones (Severe Cold, Cold, Hot Summer/Cold Winter, Warm, etc.) based on provincial and city-level data.
 - **🏢 Multi-Functional Area Splitting:** Handles complex, mixed-use commercial buildings. It divides limits proportionally across multiple functional parameters (e.g., Offices, Luxury Hotels, Retail Malls, Supermarkets, and Underground Garages).
 - **♻️ Carbon Emission Translation:** Uses dynamically loaded carbon emission factors to accurately convert energy units (kWh for electricity, Nm³ for Natural Gas, GJ for heating) into unified carbon quotas (kgCO₂).
-- **📊 Historical Data Calibration:** Integrates and analyzes past historical energy consumption from the database to fine-tune constraint and baseline targets.
-- **🔐 Secure Database Synchronization:** Completely decoupled configuration utilizing environment variables for secure, automated two-way synchronization with central MySQL databases.
+- **📊 Historical Data Calibration:** Integrates and analyzes past historical energy consumption from the database (or local CSV) to fine-tune constraint and baseline targets.
+- **🔐 Hybrid Storage System:** Seamlessly switches between central MySQL databases and local CSV files. If no database is detected, it automatically falls back to local storage mode.
 
 ## 📁 Repository Architecture
 
@@ -81,14 +81,16 @@ $env:DB_PASSWORD="your_password"
 $env:DB_NAME="your_db_name"
 ```
 
-### 3. Local Simulation
-You can seamlessly test the calculation engine offline without a database connection. The repository includes a fully functional, anonymized sample input payload (`input/calculation.json`).
+### 3. Local Mode (Database-free)
+The engine is designed to run out-of-the-box without a complex database setup. If the system fails to connect to MySQL, it automatically enters **LOCAL** mode:
+- **Carbon Factors**: Loaded from `input/building_carbon_factors.csv` — configure this file with your building's carbon emission factors.
+- **Calculation Results**: Saved to `data/calculation_results.csv`.
 
-Run the engine:
+To run the sample calculation:
 ```bash
-python main.py
+python mainCarbonQuota.py
 ```
-*(Note: If no database credentials are provided, the system falls back elegantly, relying on the local JSON payload and bundled Excel data to compute outputs via the standard calculations print logs.)*
+*(Note: The repository includes a fully functional, de-sensitized sample input payload `input/calculation.json` and local factor files for testing.)*
 
 ## 🤝 Contribution & License
 This personal project was constructed as a core algorithmic backbone for building carbon tracking, currently published as an open-source technical showcase piece. 

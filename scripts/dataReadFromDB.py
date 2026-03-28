@@ -16,7 +16,7 @@ import datetime
 import sys
 import os
 sys.path.append(os.path.abspath('..'))
-from standard.utils.unitConversion import carbon_unit_conversion
+from utils.unitConversion import carbon_unit_conversion
 
 UNIT = {"电":"kgCO2/kWh",
         "天然气":"kgCO2/Nm3",
@@ -30,7 +30,29 @@ config = {
     "database": os.environ.get("DB_NAME", "database_name"),
 }
 
+STORAGE_MODE = "DB"
+# Get the absolute path of the current file's directory
+SELF_DIR = os.path.dirname(os.path.abspath(__file__))
+# Get the root directory (parent of scripts)
+ROOT_DIR = os.path.dirname(SELF_DIR)
+CSV_FACTOR_PATH = os.path.join(ROOT_DIR, "input", "building_carbon_factors.csv")
+CSV_RECORD_PATH = os.path.join(ROOT_DIR, "data", "calculation_results.csv")
+
+def _check_db_connection():
+    global STORAGE_MODE
+    try:
+        db = pymysql.connect(**config)
+        db.close()
+        STORAGE_MODE = "DB"
+    except Exception:
+        print("Warning: Database connection failed. Switching to LOCAL mode (CSV files).")
+        STORAGE_MODE = "LOCAL"
+
+_check_db_connection()
+
 def carbon_factor_reader_fromDB(building):
+    if STORAGE_MODE == "LOCAL":
+        return _carbon_factor_reader_from_csv(building)
 
     sql = "SELECT * FROM BUILDING_CARBON_FACTOR WHERE BUILDING_ID = "\
                 + str(building.buildingID)
@@ -77,6 +99,8 @@ def carbon_factor_reader_fromDB(building):
         return None
    
 def write_record_toDB(calculation):
+    if STORAGE_MODE == "LOCAL":
+        return _write_record_to_csv(calculation)
 
     building = calculation.building
     
@@ -127,6 +151,8 @@ def write_record_toDB(calculation):
             _sql_connector([sql3,sql])
     
 def search_record_fromDB(building):
+    if STORAGE_MODE == "LOCAL":
+        return None  # Or implement search from CSV if needed
     
     sql = "SELECT * FROM BUILDING_YEAR_PARAM WHERE \
         BUILDING_ID = '%s' AND YEAR = '%s'" % (
@@ -150,6 +176,8 @@ def search_record_fromDB(building):
         return None
     
 def read_former_record_fromDB(building):
+    if STORAGE_MODE == "LOCAL":
+        return None
     
     sql = "SELECT * FROM BUILDING_YEAR_CARBON WHERE \
         BUILDING_ID = '%s' AND YEAR = '%s'" % (
@@ -170,17 +198,20 @@ def read_former_record_fromDB(building):
         return None
 
 def read_history_record_fromDB(building):
-    db = pymysql.connect(**config)
-    cursor = db.cursor()
-    
-    sql = "SELECT * FROM BUILDING_YEAR_CARBON WHERE \
-        BUILDING_ID = '%s'" % (
-        building.buildingID)
-    
-    col = ["Building_ID", "Year", "Carbon_total", 
-           "Operate_time"]
-    
+    if STORAGE_MODE == "LOCAL":
+        return None
+
     try:
+        db = pymysql.connect(**config)
+        cursor = db.cursor()
+        
+        sql = "SELECT * FROM BUILDING_YEAR_CARBON WHERE \
+            BUILDING_ID = '%s'" % (
+            building.buildingID)
+        
+        col = ["Building_ID", "Year", "Carbon_total", 
+               "Operate_time"]
+        
         # Execute SQL query
         cursor.execute(sql)
         # Fetch all records
@@ -194,12 +225,13 @@ def read_history_record_fromDB(building):
             return None
     except:
         print ("Error: unable to fetch data")
-        db.close()
+        if 'db' in locals():
+            db.close()
         return None
 
 def _sql_connector(sqlLis, get = False, connectNum = 10, 
                   executeNum = 3, sleepTime = 3):
-    n =0
+    n = 0
     while n < connectNum:
         n += 1
         try:
@@ -233,3 +265,74 @@ def _sql_connector(sqlLis, get = False, connectNum = 10,
         except:
             # Only catch database connection failures
             time.sleep(sleepTime)
+
+def _carbon_factor_reader_from_csv(building):
+    """Fallback reader for LOCAL mode using CSV."""
+    if not os.path.exists(CSV_FACTOR_PATH):
+        print(f"Warning: Local factor file not found at {CSV_FACTOR_PATH}")
+        return None
+    
+    try:
+        df = pd.read_csv(CSV_FACTOR_PATH)
+        # Filter by building ID (ensure string comparison)
+        carbonFactor = df[df["Building_ID"].astype(str) == str(building.buildingID)].copy()
+        if carbonFactor.empty:
+            return None
+            
+        carbonFactor["Factor_type"] = carbonFactor["Factor_type"].astype(str).replace(
+                 {"1":"电","3":"天然气","5":"热水"})
+        
+        # In case of missing units in CSV, use defaults
+        if "unit" not in carbonFactor.columns:
+            carbonFactor["unit"] = carbonFactor["Factor_type"].apply(lambda x: UNIT.get(x, "kgCO2/kWh"))
+        
+        carbonFactor["convert"] = carbonFactor["unit"].apply(lambda x: carbon_unit_conversion(x))
+        carbonFactor["Carbon_factor"] = carbonFactor["Carbon_factor"] * carbonFactor["convert"]
+        
+        carbonFactordf = carbonFactor[["Carbon_factor"]]
+        carbonFactordf.index = carbonFactor["Factor_type"]
+        return carbonFactordf
+    except Exception as e:
+        print(f"Error reading local CSV factors: {e}")
+        return None
+
+def _write_record_to_csv(calculation):
+    """Fallback writer for LOCAL mode using CSV."""
+    building = calculation.building
+    base = building.carbonlimit['约束值']
+    emCap = base * building.area.sum() if base > 0 else base
+    
+    try:
+        heat = building.heatingenergylimit['约束值']*building.area.sum()
+        cool = building.coolingenergylimit['约束值']*building.area.sum()
+        other = building.otherenergylimit['约束值']*building.area.sum()
+    except:
+        heat,cool,other = -9999,-9999,-9999
+
+    new_data = {
+        "Building_ID": building.buildingID,
+        "Year": building.year,
+        "Emission_capacity": emCap,
+        "Intensity_baseline": base,
+        "Operate_time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "Source": calculation.calculationInfo,
+        "Heating_capacity_kwh": heat,
+        "Cooling_capacity_kwh": cool,
+        "Other_capacity_kwh": other
+    }
+    
+    try:
+        if os.path.exists(CSV_RECORD_PATH):
+            df = pd.read_csv(CSV_RECORD_PATH)
+            # Remove old record for same building/year if exists (simulate UPDATE)
+            # Ensure types match for comparison
+            mask = (df["Building_ID"].astype(str) == str(building.buildingID)) & (df["Year"].astype(str) == str(building.year))
+            df = df[~mask].copy()
+            df = df.append(new_data, ignore_index=True)
+        else:
+            df = pd.DataFrame([new_data])
+        
+        df.to_csv(CSV_RECORD_PATH, index=False)
+        print(f"Result successfully saved to local CSV: {CSV_RECORD_PATH}")
+    except Exception as e:
+        print(f"Error writing to local CSV: {e}")

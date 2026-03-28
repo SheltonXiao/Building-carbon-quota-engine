@@ -28,12 +28,17 @@ PROVINCE_IN_ZONE = {
         ["云南",]
     }
     
+# Get the absolute path of the current file's directory
+SELF_DIR = os.path.dirname(os.path.abspath(__file__))
+# Get the root directory (parent of utils)
+ROOT_DIR = os.path.dirname(SELF_DIR)
+DATA_PATH = os.path.join(ROOT_DIR, "data", "CityandClimate.xlsx")
+
 try:
-    CITY_IN_ZONE = pd.read_excel(os.path.join(os.path.abspath(".."),"data//CityandClimate.xlsx"),
-                                 index_col = None)
-except:
-    CITY_IN_ZONE = pd.read_excel(os.path.join(os.path.abspath("."),"data//CityandClimate.xlsx"),
-                                 index_col = None)
+    CITY_IN_ZONE = pd.read_excel(DATA_PATH, index_col=None, engine="openpyxl")
+except Exception as e:
+    print(f"Error loading {DATA_PATH}: {e}")
+    CITY_IN_ZONE = pd.DataFrame()
     
 def judge_zone(province: str, city: str = None) -> int:
     """

@@ -14,7 +14,7 @@ import sys
 import os
 sys.path.append(os.path.abspath('..'))
 
-import standard.scripts.energyModification as EM
+import scripts.energyModification as EM
 
 class Building(object):
     def __init__(self, buildingID, year,

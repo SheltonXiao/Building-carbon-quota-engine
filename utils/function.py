@@ -12,7 +12,7 @@ from utils.unitConversion import unit_conversion
 import sys
 import os
 sys.path.append(os.path.abspath('..'))
-import standard.scripts.intensityModification as IM
+import scripts.intensityModification as IM
 
 
 class Basefunction(object):
