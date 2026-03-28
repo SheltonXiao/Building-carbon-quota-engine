@@ -1,0 +1,948 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Open-source API for building carbon quota calculations">
+      
+      
+      
+      
+        <link rel="prev" href="../getting_started/">
+      
+      
+        <link rel="next" href="../api_reference/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Architecture - Building Carbon Quota Engine</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="amber">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Building Carbon Quota Engine" class="md-header__button md-logo" aria-label="Building Carbon Quota Engine" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Building Carbon Quota Engine
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="amber"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/sheltonxiao/Building-Carbon-Quota-Engine" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Building Carbon Quota Engine" class="md-nav__button md-logo" aria-label="Building Carbon Quota Engine" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Building Carbon Quota Engine
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/sheltonxiao/Building-Carbon-Quota-Engine" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#system-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#repository-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository Layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-model-class-hierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Model: Class Hierarchy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Data Model: Class Hierarchy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#calculation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calculation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#building" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Building
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#function-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        function classes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#climate-zones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Climate Zones
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calculation-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calculation Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#standard-look-up-logic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standard Look-up Logic
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api_reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage_examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#system-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#repository-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repository Layout
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-model-class-hierarchy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Model: Class Hierarchy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Data Model: Class Hierarchy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#calculation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calculation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#building" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Building
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#function-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        function classes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#climate-zones" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Climate Zones
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calculation-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calculation Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#standard-look-up-logic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standard Look-up Logic
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h1>
+<h2 id="system-overview">System Overview<a class="headerlink" href="#system-overview" title="Permanent link">&para;</a></h2>
+<p>The engine is built around a <strong>three-layer architecture</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="err">┌─────────────────────────────────────────────────────────────────┐</span>
+<span class="err">│</span><span class="w">  </span><span class="n">MAIN</span><span class="w"> </span><span class="n">LAYER</span><span class="w"> </span><span class="p">(</span><span class="n">scripts</span><span class="o">/</span><span class="p">)</span><span class="w">                                           </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Input</span><span class="w"> </span><span class="n">parsing</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="n">loading</span><span class="w">      </span><span class="p">(</span><span class="n">dataLoader</span><span class="o">.</span><span class="n">py</span><span class="p">)</span><span class="w">            </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Building</span><span class="o">/</span><span class="n">function</span><span class="w"> </span><span class="n">initialization</span><span class="w">  </span><span class="p">(</span><span class="n">dataInitialization</span><span class="o">.</span><span class="n">py</span><span class="p">)</span><span class="w">    </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Energy</span><span class="w"> </span><span class="n">quota</span><span class="w"> </span><span class="n">calculation</span><span class="w">          </span><span class="p">(</span><span class="n">energyCalculation</span><span class="o">.</span><span class="n">py</span><span class="p">)</span><span class="w">     </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Energy</span><span class="w"> </span><span class="n">baseline</span><span class="w"> </span><span class="n">adjustment</span><span class="w">        </span><span class="p">(</span><span class="n">energyModification</span><span class="o">.</span><span class="n">py</span><span class="p">)</span><span class="w">    </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Usage</span><span class="w"> </span><span class="n">intensity</span><span class="w"> </span><span class="n">modification</span><span class="w">      </span><span class="p">(</span><span class="n">intensityModification</span><span class="o">.</span><span class="n">py</span><span class="p">)</span><span class="w"> </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Database</span><span class="w"> </span><span class="n">read</span><span class="o">/</span><span class="n">write</span><span class="w">               </span><span class="p">(</span><span class="n">dataReadFromDB</span><span class="o">.</span><span class="n">py</span><span class="p">)</span><span class="w">        </span><span class="err">│</span>
+<span class="err">├─────────────────────────────────────────────────────────────────┤</span>
+<span class="err">│</span><span class="w">  </span><span class="n">UTILITY</span><span class="w"> </span><span class="n">LAYER</span><span class="w"> </span><span class="p">(</span><span class="n">utils</span><span class="o">/</span><span class="p">)</span><span class="w">                                          </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">OOP</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="n">model</span><span class="p">:</span><span class="w"> </span><span class="n">Building</span><span class="p">,</span><span class="w"> </span><span class="n">function</span><span class="p">,</span><span class="w"> </span><span class="n">Calculation</span><span class="w"> </span><span class="p">(</span><span class="n">building</span><span class="o">.</span><span class="n">py</span><span class="p">,</span><span class="err">│</span>
+<span class="err">│</span><span class="w">    </span><span class="n">function</span><span class="o">.</span><span class="n">py</span><span class="p">,</span><span class="w"> </span><span class="n">dataStructure</span><span class="o">.</span><span class="n">py</span><span class="p">,</span><span class="w"> </span><span class="n">calculation</span><span class="o">.</span><span class="n">py</span><span class="p">)</span><span class="w">               </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Climate</span><span class="w"> </span><span class="n">zone</span><span class="w"> </span><span class="n">mapping</span><span class="w">              </span><span class="p">(</span><span class="n">placeInZone</span><span class="o">.</span><span class="n">py</span><span class="p">)</span><span class="w">           </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Standard</span><span class="w"> </span><span class="n">look</span><span class="o">-</span><span class="n">up</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">cross</span><span class="o">-</span><span class="n">indexing</span><span class="w"> </span><span class="p">(</span><span class="n">standard</span><span class="o">.</span><span class="n">py</span><span class="p">)</span><span class="w">              </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Unit</span><span class="w"> </span><span class="n">conversion</span><span class="w"> </span><span class="p">(</span><span class="n">kWh</span><span class="o">/</span><span class="n">kgce</span><span class="o">/</span><span class="n">GJ</span><span class="o">/</span><span class="n">Nm³</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">unitConversion</span><span class="o">.</span><span class="n">py</span><span class="p">)</span><span class="w">       </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Data</span><span class="w"> </span><span class="n">cleaning</span><span class="w">                     </span><span class="p">(</span><span class="n">valueReplacement</span><span class="o">.</span><span class="n">py</span><span class="p">)</span><span class="w">      </span><span class="err">│</span>
+<span class="err">├─────────────────────────────────────────────────────────────────┤</span>
+<span class="err">│</span><span class="w">  </span><span class="n">DATA</span><span class="w"> </span><span class="n">LAYER</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="o">/</span><span class="p">,</span><span class="w"> </span><span class="n">input</span><span class="o">/</span><span class="p">)</span><span class="w">                                      </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Energy</span><span class="w"> </span><span class="n">standard</span><span class="w"> </span><span class="n">tables</span><span class="w">            </span><span class="p">(</span><span class="n">data</span><span class="o">/*.</span><span class="n">xlsx</span><span class="p">)</span><span class="w">              </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Climate</span><span class="w"> </span><span class="n">zone</span><span class="w"> </span><span class="n">table</span><span class="w">                </span><span class="p">(</span><span class="n">data</span><span class="o">/</span><span class="n">CityandClimate</span><span class="o">.</span><span class="n">xlsx</span><span class="p">)</span><span class="w"> </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Energy</span><span class="w"> </span><span class="n">sub</span><span class="o">-</span><span class="n">split</span><span class="w"> </span><span class="n">ratios</span><span class="w">           </span><span class="p">(</span><span class="n">data</span><span class="o">/</span><span class="n">energyRatio</span><span class="o">.</span><span class="n">xlsx</span><span class="p">)</span><span class="w">    </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Unit</span><span class="w"> </span><span class="n">conversion</span><span class="w"> </span><span class="n">tables</span><span class="w">            </span><span class="p">(</span><span class="n">data</span><span class="o">/</span><span class="n">unitConversion</span><span class="o">.</span><span class="n">xlsx</span><span class="p">)</span><span class="w"> </span><span class="err">│</span>
+<span class="err">│</span><span class="w">  </span><span class="err">•</span><span class="w"> </span><span class="n">Sample</span><span class="w"> </span><span class="n">building</span><span class="w"> </span><span class="n">input</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">factors</span><span class="w">   </span><span class="p">(</span><span class="n">input</span><span class="o">/*.</span><span class="n">json</span><span class="p">)</span><span class="w">             </span><span class="err">│</span>
+<span class="err">└─────────────────────────────────────────────────────────────────┘</span>
+</code></pre></div>
+
+<hr />
+<h2 id="repository-layout">Repository Layout<a class="headerlink" href="#repository-layout" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="p">.</span>
+<span class="n">├──</span><span class="w"> </span><span class="k">data</span><span class="o">/</span><span class="w">                       </span><span class="c1"># Standard threshold tables (Excel files)</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">standard</span><span class="p">.</span><span class="n">xlsx</span><span class="w">           </span><span class="c1"># Index: which standard to use per province/city/type</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="k">data</span><span class="p">.</span><span class="n">xlsx</span><span class="w">               </span><span class="c1"># Actual energy limit values, multi-sheet</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">CityandClimate</span><span class="p">.</span><span class="n">xlsx</span><span class="w">     </span><span class="c1"># City → climate zone lookup (731 cities)</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">energyRatio</span><span class="p">.</span><span class="n">xlsx</span><span class="w">        </span><span class="c1"># Heating/cooling/other split ratios</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">elecGasRatio</span><span class="p">.</span><span class="n">xlsx</span><span class="w">       </span><span class="c1"># Electricity &amp; gas proportion data</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">heatingstandard</span><span class="p">.</span><span class="n">xlsx</span><span class="w">    </span><span class="c1"># Heating standard index</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">heatingdata</span><span class="p">.</span><span class="n">xlsx</span><span class="w">        </span><span class="c1"># Heating standard values</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">garbagestandard</span><span class="p">.</span><span class="n">xlsx</span><span class="w">    </span><span class="c1"># Underground garage standard index</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">garbagedata</span><span class="p">.</span><span class="n">xlsx</span><span class="w">        </span><span class="c1"># Garage energy limit values</span>
+<span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">unitConversion</span><span class="p">.</span><span class="n">xlsx</span><span class="w">     </span><span class="c1"># Conversion factors (GB/T 2589-2020)</span>
+<span class="n">│</span>
+<span class="n">├──</span><span class="w"> </span><span class="n">input</span><span class="o">/</span><span class="w">                      </span><span class="c1"># Sample JSON inputs for local testing</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">calculation</span><span class="p">.</span><span class="kt">json</span><span class="w">        </span><span class="c1"># Sample building description</span>
+<span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">carbon_factor</span><span class="p">.</span><span class="kt">json</span><span class="w">      </span><span class="c1"># Sample carbon emission factors</span>
+<span class="n">│</span>
+<span class="n">├──</span><span class="w"> </span><span class="n">scripts</span><span class="o">/</span><span class="w">                    </span><span class="c1"># Core execution scripts</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">dataLoader</span><span class="p">.</span><span class="n">py</span><span class="w">           </span><span class="c1"># Load JSON; invoke initialization pipeline</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">dataInitialization</span><span class="p">.</span><span class="n">py</span><span class="w">   </span><span class="c1"># Instantiate Calculation, Building, function objects</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">dataReadFromDB</span><span class="p">.</span><span class="n">py</span><span class="w">       </span><span class="c1"># MySQL CRUD: read current carbon, history, factors</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">energyCalculation</span><span class="p">.</span><span class="n">py</span><span class="w">    </span><span class="c1"># Orchestrate the per-building quota calculation</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">energyModification</span><span class="p">.</span><span class="n">py</span><span class="w">   </span><span class="c1"># Apply heating/cooling energy split adjustments</span>
+<span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">intensityModification</span><span class="p">.</span><span class="n">py</span><span class="w"> </span><span class="c1"># Apply usage-intensity correction factors</span>
+<span class="n">│</span>
+<span class="n">├──</span><span class="w"> </span><span class="n">utils</span><span class="o">/</span><span class="w">                      </span><span class="c1"># OOP data model and utility toolkits</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">building</span><span class="p">.</span><span class="n">py</span><span class="w">             </span><span class="c1"># `Building` class: holds functions, computes quota</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="k">function</span><span class="p">.</span><span class="n">py</span><span class="w">             </span><span class="c1"># `function`, `Office`, `Hotel`, `Market`, `Garbage` classes</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">dataStructure</span><span class="p">.</span><span class="n">py</span><span class="w">        </span><span class="c1"># `Calculation` top-level container</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">calculation</span><span class="p">.</span><span class="n">py</span><span class="w">          </span><span class="c1"># Mid-year scenario adjustment logic</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">placeInZone</span><span class="p">.</span><span class="n">py</span><span class="w">          </span><span class="c1"># `judge_zone()`: province/city → zone int (0–3)</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">standard</span><span class="p">.</span><span class="n">py</span><span class="w">             </span><span class="c1"># `StandardData`, `HeatingStandardData`, `GarbageStandardData`</span>
+<span class="n">│</span><span class="w">   </span><span class="n">├──</span><span class="w"> </span><span class="n">unitConversion</span><span class="p">.</span><span class="n">py</span><span class="w">       </span><span class="c1"># `unit_conversion(from, to)` helper</span>
+<span class="n">│</span><span class="w">   </span><span class="n">└──</span><span class="w"> </span><span class="n">valueReplacement</span><span class="p">.</span><span class="n">py</span><span class="w">     </span><span class="c1"># Enum-style mapping for energy type codes</span>
+<span class="n">│</span>
+<span class="n">├──</span><span class="w"> </span><span class="n">test_scripts</span><span class="o">/</span><span class="w">               </span><span class="c1"># Development helpers and data generalization scripts</span>
+<span class="n">├──</span><span class="w"> </span><span class="n">main</span><span class="p">.</span><span class="n">py</span><span class="w">                     </span><span class="c1"># Entry point for database-connected runs</span>
+<span class="n">├──</span><span class="w"> </span><span class="n">mainCarbonQuota</span><span class="p">.</span><span class="n">py</span><span class="w">          </span><span class="c1"># Entry point for local (file-only) runs</span>
+<span class="n">└──</span><span class="w"> </span><span class="n">requirements</span><span class="p">.</span><span class="n">txt</span>
+</code></pre></div>
+
+<hr />
+<h2 id="data-model-class-hierarchy">Data Model: Class Hierarchy<a class="headerlink" href="#data-model-class-hierarchy" title="Permanent link">&para;</a></h2>
+<p>The engine models the calculation as a four-level hierarchy:</p>
+<div class="codehilite"><pre><span></span><code>Calculation
+└── Building  (one or more)
+    ├── function  (office / hotel / retail / ...)
+    │   └── StandardData
+    ├── Garbage   (underground garage)
+    │   └── GarbageStandardData
+    └── HeatingStandardData  (only in Severe Cold/Cold zones)
+</code></pre></div>
+
+<h3 id="calculation"><code>Calculation</code><a class="headerlink" href="#calculation" title="Permanent link">&para;</a></h3>
+<p>Top-level container. Holds:
+- <code>calculation_choice</code>: <code>1</code> = standard-based, <code>2</code> = historical-based
+- <code>formerRecord</code>: previous year's calculated quota (if pulled from DB)
+- <code>currentCarbon</code>: current year-to-date consumption (if mid-year)
+- Entry point for mid-year adjustments in <code>calculation.py</code></p>
+<h3 id="building"><code>Building</code><a class="headerlink" href="#building" title="Permanent link">&para;</a></h3>
+<p>Represents one physical building:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">Building</span><span class="p">(</span>
+    <span class="n">buildingID</span>   <span class="o">=</span> <span class="mi">202</span><span class="p">,</span>
+    <span class="n">year</span>         <span class="o">=</span> <span class="mi">2022</span><span class="p">,</span>
+    <span class="n">province</span>     <span class="o">=</span> <span class="s2">&quot;北京&quot;</span><span class="p">,</span>
+    <span class="n">city</span>         <span class="o">=</span> <span class="s2">&quot;北京市&quot;</span><span class="p">,</span>
+    <span class="n">coolingEner</span>  <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;电&quot;</span><span class="p">],</span>       <span class="c1"># electricity for cooling</span>
+    <span class="n">heatingEner</span>  <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;热水&quot;</span><span class="p">],</span>     <span class="c1"># hot water for heating</span>
+    <span class="n">heatingType</span>  <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;分栋供暖&quot;</span><span class="p">],</span> <span class="c1"># per-building heating (vs. district)</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<p>After all functional areas are added, calling <code>.calculate_energy()</code> returns the weighted energy limit, and <code>.calculate_carbon(carbonFactor)</code> derives the carbon quota.</p>
+<h3 id="function-classes"><code>function</code> classes<a class="headerlink" href="#function-classes" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Building type</th>
+<th>Usage intensity parameter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Office</code></td>
+<td>Office / Commercial Office</td>
+<td><code>timePerYear</code> (hours/year)</td>
+</tr>
+<tr>
+<td><code>Hotel</code></td>
+<td>Hotel (3-star and below, 4-star, 5-star)</td>
+<td><code>roomRentRate</code> (0–1), <code>roomRatio</code></td>
+</tr>
+<tr>
+<td><code>Market</code></td>
+<td>Retail mall, supermarket</td>
+<td><code>timePerYear</code> (hours/year)</td>
+</tr>
+<tr>
+<td><code>Garage</code></td>
+<td>Underground parking</td>
+<td>— (derived from parent building types)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="climate-zones">Climate Zones<a class="headerlink" href="#climate-zones" title="Permanent link">&para;</a></h3>
+<p><code>judge_zone(province, city)</code> returns an integer:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Zone name</th>
+<th>Example provinces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Severe Cold / Cold</td>
+<td>Beijing, Hebei, Shaanxi, Xinjiang, Inner Mongolia</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Hot Summer / Cold Winter</td>
+<td>Shanghai, Zhejiang, Sichuan, Hubei, Chongqing</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Hot Summer / Warm Winter</td>
+<td>Guangdong, Fujian, Hainan</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Mild</td>
+<td>Yunnan</td>
+</tr>
+</tbody>
+</table>
+<p>Zone is determined first by city-level lookup (<code>data/CityandClimate.xlsx</code>, 731 cities), and falls back to province-level if the city is not found.</p>
+<hr />
+<h2 id="calculation-flow">Calculation Flow<a class="headerlink" href="#calculation-flow" title="Permanent link">&para;</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">JSON</span><span class="w"> </span><span class="n">input</span>
+<span class="w">    </span><span class="err">│</span>
+<span class="w">    </span><span class="err">▼</span>
+<span class="n">dataLoader</span><span class="o">.</span><span class="n">py</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">dataInitialization</span><span class="o">.</span><span class="n">py</span>
+<span class="w">    </span><span class="err">│</span><span class="w">  </span><span class="n">Builds</span><span class="p">:</span><span class="w"> </span><span class="n">Calculation</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Building</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="p">[</span><span class="n">function</span><span class="err">…</span><span class="p">]</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">Standard</span>
+<span class="w">    </span><span class="err">│</span>
+<span class="w">    </span><span class="err">▼</span>
+<span class="n">energyCalculation</span><span class="o">.</span><span class="n">py</span>
+<span class="w">    </span><span class="err">│</span><span class="w">  </span><span class="n">For</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="n">function</span><span class="w"> </span><span class="n">area</span><span class="p">:</span>
+<span class="w">    </span><span class="err">│</span><span class="w">    </span><span class="mf">1.</span><span class="w"> </span><span class="n">Look</span><span class="w"> </span><span class="n">up</span><span class="w"> </span><span class="n">energy</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="n">standard</span><span class="w"> </span><span class="p">(</span><span class="n">kWh</span><span class="o">/</span><span class="n">m²</span><span class="p">)</span>
+<span class="w">    </span><span class="err">│</span><span class="w">    </span><span class="mf">2.</span><span class="w"> </span><span class="n">Apply</span><span class="w"> </span><span class="n">usage</span><span class="o">-</span><span class="n">intensity</span><span class="w"> </span><span class="n">modifier</span>
+<span class="w">    </span><span class="err">│</span><span class="w">  </span><span class="n">Weighted</span><span class="w"> </span><span class="n">sum</span><span class="w"> </span><span class="n">over</span><span class="w"> </span><span class="n">all</span><span class="w"> </span><span class="n">areas</span><span class="w"> </span><span class="err">→</span><span class="w"> </span><span class="n">building</span><span class="w"> </span><span class="n">energy</span><span class="w"> </span><span class="n">limit</span>
+<span class="w">    </span><span class="err">│</span>
+<span class="w">    </span><span class="err">▼</span>
+<span class="n">energyModification</span><span class="o">.</span><span class="n">py</span>
+<span class="w">    </span><span class="err">│</span><span class="w">  </span><span class="n">Split</span><span class="w"> </span><span class="n">total</span><span class="w"> </span><span class="n">limit</span><span class="w"> </span><span class="n">into</span><span class="w"> </span><span class="n">heating</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">cooling</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">other</span>
+<span class="w">    </span><span class="err">│</span><span class="w">  </span><span class="n">using</span><span class="w"> </span><span class="n">climate</span><span class="o">-</span><span class="n">zone</span><span class="w"> </span><span class="n">split</span><span class="w"> </span><span class="n">ratios</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="n">data</span><span class="o">/</span><span class="n">energyRatio</span><span class="o">.</span><span class="n">xlsx</span>
+<span class="w">    </span><span class="err">│</span>
+<span class="w">    </span><span class="err">▼</span>
+<span class="n">calculate_carbon</span><span class="p">(</span><span class="n">carbonFactor</span><span class="p">)</span>
+<span class="w">    </span><span class="err">│</span><span class="w">  </span><span class="n">Multiply</span><span class="w"> </span><span class="n">each</span><span class="w"> </span><span class="n">energy</span><span class="w"> </span><span class="n">stream</span><span class="w"> </span><span class="n">by</span><span class="w"> </span><span class="n">its</span><span class="w"> </span><span class="n">carbon</span><span class="w"> </span><span class="n">factor</span>
+<span class="w">    </span><span class="err">│</span><span class="w">  </span><span class="p">(</span><span class="n">auto</span><span class="w"> </span><span class="n">unit</span><span class="o">-</span><span class="n">converts</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">kgCO₂</span><span class="o">/</span><span class="n">kWh</span><span class="w"> </span><span class="n">via</span><span class="w"> </span><span class="n">unitConversion</span><span class="o">.</span><span class="n">py</span><span class="p">)</span>
+<span class="w">    </span><span class="err">│</span>
+<span class="w">    </span><span class="err">▼</span>
+<span class="n">calculation</span><span class="o">.</span><span class="n">py</span><span class="w"> </span><span class="p">(</span><span class="k">if</span><span class="w"> </span><span class="n">mid</span><span class="o">-</span><span class="n">year</span><span class="w"> </span><span class="n">scenario</span><span class="p">)</span>
+<span class="w">    </span><span class="err">│</span><span class="w">  </span><span class="n">Adjust</span><span class="w"> </span><span class="n">final</span><span class="w"> </span><span class="n">quota</span><span class="w"> </span><span class="n">based</span><span class="w"> </span><span class="n">on</span><span class="w"> </span><span class="n">year</span><span class="o">-</span><span class="n">to</span><span class="o">-</span><span class="n">date</span><span class="w"> </span><span class="n">consumption</span><span class="w"> </span><span class="n">ratio</span>
+<span class="w">    </span><span class="err">│</span>
+<span class="w">    </span><span class="err">▼</span>
+<span class="n">Output</span><span class="p">:</span><span class="w"> </span><span class="n">kgCO₂</span><span class="w"> </span><span class="p">(</span><span class="n">constraint</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">target</span><span class="w"> </span><span class="n">value</span><span class="p">)</span>
+<span class="w">        </span><span class="o">+</span><span class="w"> </span><span class="n">energy</span><span class="w"> </span><span class="n">limits</span><span class="w"> </span><span class="n">per</span><span class="w"> </span><span class="n">category</span><span class="w"> </span><span class="p">(</span><span class="n">kWh</span><span class="p">)</span>
+</code></pre></div>
+
+<hr />
+<h2 id="standard-look-up-logic">Standard Look-up Logic<a class="headerlink" href="#standard-look-up-logic" title="Permanent link">&para;</a></h2>
+<p><code>StandardData.search_standard()</code> resolves which standard to apply:</p>
+<ol>
+<li>Check if the <strong>province</strong> has a registered standard → use it</li>
+<li>Otherwise check if the <strong>city</strong> has its own local standard → use it</li>
+<li>Fall back to  <code>"default"</code> (national standard <strong>GB/T 51161-2015</strong>)</li>
+</ol>
+<p>The index lives in <code>data/standard.xlsx</code>, with columns: <code>place</code>, <code>buildingType</code>, <code>standardName</code>, <code>standardUnit</code>.</p>
+<p>All local standard values are pre-normalised to the same tabular format as GB/T 51161-2015 so the same look-up code can handle any region.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
